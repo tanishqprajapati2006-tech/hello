@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Report | BioPredict</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.27/bundled/lenis.min.js"></script>
+</head>
+<body class="report-page" style="background: #060606; color: #fff; font-family: 'Outfit';">
+    <div class="noise-overlay" style="opacity: 0.1;"></div>
+    <div class="mesh-gradient"></div>
+    
+    <nav class="container" style="display: flex; justify-content: space-between; padding: 2rem; position: fixed; width: 100%; top: 0; z-index: 100;">
+        <div class="logo"><a href="/" style="color: var(--primary-accent); text-decoration: none; font-weight: 800; font-size: 1.2rem; letter-spacing: 4px; font-family: 'Outfit';">BIOPREDICT <span style="font-weight: 300; opacity: 0.5; color: white;">v2.0</span></a></div>
+        <div class="nav-links">
+            <a href="/" style="color: white; text-decoration: none; margin-left: 2rem; font-weight: 400; font-size: 0.8rem; letter-spacing: 2px; border: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 1.5rem;">DISMISS REPORT</a>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 15vh; padding-bottom: 10vh;">
+        <header style="margin-bottom: 8rem;">
+            <p style="color: var(--primary-accent); font-size: 0.7rem; letter-spacing: 8px; margin-bottom: 1.5rem; font-weight: 700;">[ ACADEMIC_AUDIT_DASHBOARD ]</p>
+            <h1 style="font-size: clamp(3rem, 8vw, 6rem); font-weight: 800; margin-left: -5px; line-height: 0.9; text-transform: uppercase;">Model Accuracy:<br><span id="accuracy-reveal" style="color: var(--primary-accent); opacity: 0;">00.00%</span></h1>
+        </header>
+
+        <!-- KPI Grid -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-bottom: 10rem;">
+            <div class="kpi-card" style="border: 1px solid rgba(255,255,255,0.1); padding: 2rem; background: rgba(255,255,255,0.02);">
+                <p style="font-size: 0.6rem; letter-spacing: 3px; color: var(--text-muted); margin-bottom: 1rem;">PRECISION_AVG</p>
+                <h3 style="font-size: 2rem; color: var(--primary-accent);">{{ "%.2f"|format(metrics.report['weighted avg'].precision * 100) }}%</h3>
+            </div>
+            <div class="kpi-card" style="border: 1px solid rgba(255,255,255,0.1); padding: 2rem; background: rgba(255,255,255,0.02);">
+                <p style="font-size: 0.6rem; letter-spacing: 3px; color: var(--text-muted); margin-bottom: 1rem;">RECALL_AVG</p>
+                <h3 style="font-size: 2rem; color: var(--primary-accent);">{{ "%.2f"|format(metrics.report['weighted avg'].recall * 100) }}%</h3>
+            </div>
+            <div class="kpi-card" style="border: 1px solid rgba(255,255,255,0.1); padding: 2rem; background: rgba(255,255,255,0.02);">
+                <p style="font-size: 0.6rem; letter-spacing: 3px; color: var(--text-muted); margin-bottom: 1rem;">F1_SCORE_AVG</p>
+                <h3 style="font-size: 2rem; color: var(--primary-accent);">{{ "%.2f"|format(metrics.report['weighted avg']['f1-score'] * 100) }}%</h3>
+            </div>
+            <div class="kpi-card" style="border: 1px solid rgba(255,255,255,0.1); padding: 2rem; background: rgba(255,255,255,0.02);">
+                <p style="font-size: 0.6rem; letter-spacing: 3px; color: var(--text-muted); margin-bottom: 1rem;">TOTAL_CLASSES</p>
+                <h3 style="font-size: 2rem;">{{ metrics.classes | length }}</h3>
+            </div>
+        </div>
+
+        <!-- Feature Importances -->
+        <div style="margin-bottom: 10rem;">
+            <p style="color: var(--primary-accent); font-size: 0.6rem; letter-spacing: 3px; margin-bottom: 1rem;">[ RANDOM_FOREST_FEATURE_IMPORTANCE ]</p>
+            <h2 style="font-size: 1.5rem; margin-bottom: 3rem; font-family: 'Outfit'; font-weight: 300;">GLOBAL <span style="font-weight: 800;">PATHOGEN INDICATORS</span></h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for feature in metrics.top_features %}
+                <div style="display: grid; grid-template-columns: 200px 1fr 50px; align-items: center; gap: 2rem;">
+                    <span style="font-size: 0.8rem; font-family: 'Space Grotesk'; letter-spacing: 2px; text-align: right; text-transform: uppercase;">{{ feature.feature.replace('_', ' ') }}</span>
+                    <div style="height: 4px; background: rgba(255,255,255,0.05); position: relative; width: 100%;">
+                        <div class="feature-bar" data-width="{{ (feature.importance / metrics.top_features[0].importance * 100) }}%" style="height: 100%; background: var(--primary-accent); box-shadow: 0 0 10px var(--primary-accent); width: 0%;"></div>
+                    </div>
+                    <span style="font-size: 0.8rem; color: var(--primary-accent);">{{ "%.3f"|format(feature.importance) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; margin-bottom: 10rem;">
+            <!-- Confusion Matrix Heatmap -->
+            <div>
+                <h2 style="font-size: 1.5rem; margin-bottom: 3rem; font-family: 'Outfit'; font-weight: 300;">CONFUSION <span style="font-weight: 800;">MATRIX_RESIDUE</span></h2>
+                <div id="confusion-heatmap" style="display: grid; grid-template-columns: repeat(41, 1fr); gap: 1px; aspect-ratio: 1; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);">
+                    {% for row in metrics.confusion_matrix %}
+                        {% for val in row %}
+                            <div class="heat-tile" data-val="{{ val }}" style="background: rgba(255, 15, 57, {{ val / metrics.confusion_matrix[loop.index0]|sum if metrics.confusion_matrix[loop.index0]|sum > 0 else 0 }});"></div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                <p style="margin-top: 2rem; font-size: 0.7rem; color: var(--text-muted); letter-spacing: 1px;">The 41x41 matrix resolve identifies pathogen overlaps and misclassification clusters. High diagonal density confirms model stability.</p>
+            </div>
+
+            <!-- Algorithm Rationale -->
+            <div style="padding-top: 4.5rem;">
+                <h2 style="font-size: 1.5rem; margin-bottom: 2rem; font-family: 'Outfit'; font-weight: 800;">ALGORITHM RATIONALE</h2>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div style="border-left: 2px solid var(--primary-accent); padding-left: 1.5rem;">
+                        <h4 style="font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: #fff;">RANDOM FOREST (100 TREES)</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">Selected for its superior handling of high-dimensional, sparse binary data (132 features). Prevents overfitting via ensemble decision paths.</p>
+                    </div>
+                    <div style="border-left: 2px solid rgba(255,255,255,0.1); padding-left: 1.5rem;">
+                        <h4 style="font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: #aaa;">VS LOGISTIC REGRESSION</h4>
+                        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.3); line-height: 1.6;">Dropped due to linear dependency assumptions that fail to capture the complex co-occurrence logic of multi-pathogen symptoms.</p>
+                    </div>
+                    <div style="border-left: 2px solid rgba(255,255,255,0.1); padding-left: 1.5rem;">
+                        <h4 style="font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: #aaa;">VS NEURAL NETWORK</h4>
+                        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.3); line-height: 1.6;">Discarded for clinical transparency. RF allows for 'Feature Importance' auditing, which is critical in medical diagnostic tracing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const accuracy = {{ metrics.accuracy * 100 }};
+            const accEl = document.getElementById('accuracy-reveal');
+            
+            // Stats reveal
+            gsap.to(accEl, { opacity: 1, duration: 1 });
+            let count = { val: 0 };
+            gsap.to(count, {
+                val: accuracy,
+                duration: 2,
+                ease: 'power4.out',
+                onUpdate: () => {
+                    accEl.innerText = count.val.toFixed(2) + '%';
+                }
+            });
+
+            gsap.from('.kpi-card', {
+                y: 30,
+                opacity: 0,
+                stagger: 0.1,
+                duration: 1,
+                ease: 'expo.out'
+            });
+
+            // Animate feature bars
+            gsap.utils.toArray('.feature-bar').forEach(bar => {
+                gsap.to(bar, {
+                    scrollTrigger: {
+                        trigger: bar,
+                        start: 'top 90%'
+                    },
+                    width: bar.dataset.width,
+                    duration: 1.5,
+                    ease: 'power4.out'
+                });
+            });
+
+            // Lenis smooth scroll
+            const lenis = new Lenis();
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+        });
+    </script>
+</body>
+</html>

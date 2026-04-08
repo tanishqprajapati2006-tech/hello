@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result | BioPredict</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body style="opacity: 0; background: #060606; color: #fff; font-family: 'Outfit';">
+    <div class="noise-overlay" style="opacity: 0.15;"></div>
+    <div class="mesh-gradient"></div>
+    <div class="scanline"></div>
+
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    <div id="explosion-canvas" style="position: fixed; top: 0; left: 0; z-index: -1;"></div>
+
+    <canvas id="triangulation-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10;"></canvas>
+
+    <section class="container" style="padding-top: 5vh; position: relative; z-index: 20;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;">
+            <!-- Left Side: Data & Triangulation -->
+            <div id="symptoms-list-container" class="hologram-card" style="border-right: 2.5px solid var(--primary-accent); background: rgba(10,10,10,0.95); border: 1.5px solid rgba(255,255,255,0.1);">
+                <div class="bracket br-tl"></div>
+                <div class="bracket br-tr"></div>
+                <p style="letter-spacing: 5px; font-size: 0.7rem; color: var(--primary-accent); margin-bottom: 2rem; font-weight: 700;">[ CASE_FILE_REDACTED ]</p>
+                
+                <h2 style="font-size: 1.5rem; font-weight: 300; margin-bottom: 1rem; color: white;">NEURAL SYMPTOM MAPPING</h2>
+                <div id="symptom-triangulation" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    {% for s in symptoms %}
+                    <div class="tri-item" style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; opacity: 0;">
+                        <span class="symptom-label" style="font-family: 'Space Grotesk'; font-size: 0.9rem; color: #ffffff; text-transform: uppercase; font-weight: 500;">{{ s.replace('_', ' ') }}</span>
+                        <span style="font-family: 'monospace'; color: var(--primary-accent); font-size: 0.7rem; font-weight: 800;">POSITIVE</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Side: Final Prognosis & Confidence -->
+            <div style="padding-top: 2rem;">
+                <p style="font-family: 'Space Grotesk'; font-size: 0.8rem; letter-spacing: 12px; margin-bottom: 1rem; color: var(--primary-accent);">PROGNOSIS_RESOLVED</p>
+                <h1 id="disease-name" style="color: var(--primary-accent); text-shadow: 0 0 50px rgba(255,15,57,0.3); margin-left: -5px; line-height: 0.85; margin-bottom: 3rem;">{{ disease }}</h1>
+                
+                <div id="recommendation-block" style="padding: 1rem; margin-bottom: 2rem; border-left: 3px solid var(--primary-accent); background: rgba(0,255,136,0.05); opacity: 0; font-family: 'Space Grotesk';">
+                    <!-- JS fills this -->
+                </div>
+
+                <div id="wiki-extract" style="margin-bottom: 3rem; opacity: 0; font-family: 'Outfit'; font-weight: 300; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+                    <p style="color: white; font-size: 0.6rem; letter-spacing: 4px; margin-bottom: 1rem;">[ CLINICAL_DATABASE_MATCH ]</p>
+                    <div class="wiki-content" style="border: 1px solid rgba(255,255,255,0.1); padding: 1.5rem; background: rgba(255,255,255,0.02);">Loading clinical data...</div>
+                </div>
+
+                <!-- Confidence Matrix -->
+                <div id="confidence-matrix" style="opacity: 0;">
+                    <p style="color: white; font-size: 0.6rem; letter-spacing: 4px; margin-bottom: 1.5rem;">[ NEURAL_CONFIDENCE_MATRIX ]</p>
+                    <div id="matrix-bars" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Generated via JS -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 4rem; max-width: 400px; opacity: 0;" id="cta-block">
+                    <p style="font-weight: 300; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 3rem; line-height: 1.6;">The neural engine has triaged the input vectors and resolved the pathogen signature across the confidence matrix.</p>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <a href="/" class="btn" style="border-radius: 0; padding: 1.2rem 2rem; border: 1px solid var(--primary-accent); background: rgba(255,15,57,0.05); color: #fff; text-decoration: none; font-size: 0.75rem;">DISMISS CASE</a>
+                        <a href="/report" class="btn" style="border-radius: 0; padding: 1.2rem 2rem; background: var(--primary-accent); color: #000; text-decoration: none; font-weight: 800; font-size: 0.75rem;">ACADEMIC REPORT</a>
+                        <button onclick="window.print()" class="btn print-btn" style="border-radius: 0; padding: 1.2rem 2rem; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; cursor: pointer; font-size: 0.75rem; letter-spacing: 1px;">EXPORT PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Stats -->
+        <div style="margin-top: 8rem; display: flex; gap: 4rem; opacity: 0.3; border-top: 1px solid var(--glass-border); padding-top: 2rem; font-size: 0.6rem; letter-spacing: 3px;">
+            <div>DATASET: KAGGE_DISPRED_V1</div>
+            <div>STATUS: ANALYSIS_COMPLETE</div>
+            <div>VERIFICATION: ACADEMIC_RELIABLE</div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { ParticleExplosion } from "{{ url_for('static', filename='js/three-scene.js') }}";
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const top3Data = JSON.parse(urlParams.get('top3') || "[]");
+            
+            // Render Confidence Matrix
+            const matrixBars = document.getElementById('matrix-bars');
+            top3Data.forEach((item, index) => {
+                const barWrapper = document.createElement('div');
+                barWrapper.style.opacity = '0';
+                barWrapper.className = 'matrix-item';
+                barWrapper.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-family: 'Space Grotesk'; font-size: 0.7rem; color: #fff;">
+                        <span>${item.disease.toUpperCase()}</span>
+                        <span>${Math.round(item.probability * 100)}%</span>
+                    </div>
+                    <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.05); position: relative;">
+                        <div class="progress-bar" style="width: 0%; height: 100%; background: var(--primary-accent); box-shadow: 0 0 10px var(--primary-accent);"></div>
+                    </div>
+                `;
+                matrixBars.appendChild(barWrapper);
+            });
+
+            // Render Recommendation Block
+            const recBlock = document.getElementById('recommendation-block');
+            const topProb = top3Data[0]?.probability || 0;
+            if (topProb > 0.90) {
+                recBlock.style.borderColor = '#00ff88';
+                recBlock.style.background = 'rgba(0,255,136,0.05)';
+                recBlock.innerHTML = '<span style="color: #00ff88; font-weight: 700; letter-spacing: 2px;">[ HIGH CONFIDENCE ]</span> - PRESCRIBE STANDARD PROTOCOL';
+            } else if (topProb > 0.60) {
+                recBlock.style.borderColor = '#ffaa00';
+                recBlock.style.background = 'rgba(255,170,0,0.05)';
+                recBlock.innerHTML = '<span style="color: #ffaa00; font-weight: 700; letter-spacing: 2px;">[ MODERATE CONFIDENCE ]</span> - EXAMINE OVERLAPPING PATHOGENS';
+            } else {
+                recBlock.style.borderColor = '#ff0f39';
+                recBlock.style.background = 'rgba(255,15,57,0.05)';
+                recBlock.innerHTML = '<span style="color: #ff0f39; font-weight: 700; letter-spacing: 2px;">[ LOW CONFIDENCE ]</span> - AVERT TO SPECIALIST / BLOOD PANEL REQUIRED';
+            }
+
+            // Fetch Wikipedia Clinical Snippet
+            fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent('{{ disease }}')}`)
+                .then(res => res.json())
+                .then(data => {
+                    const wikiContent = document.querySelector('.wiki-content');
+                    if(data.extract) {
+                        wikiContent.innerHTML = data.extract;
+                    } else {
+                        wikiContent.innerHTML = "No explicit clinical database match found for this pathogen signature in primary records.";
+                    }
+                }).catch(() => {
+                    document.querySelector('.wiki-content').innerHTML = "Clinical database connection offline.";
+                });
+
+            gsap.to('body', { opacity: 1, duration: 2 });
+
+            const tl = gsap.timeline();
+
+            tl.fromTo('.hologram-card', {
+                x: -50,
+                opacity: 0,
+            }, {
+                x: 0,
+                opacity: 1,
+                duration: 1.5,
+                ease: 'power4.out'
+            })
+            .fromTo('#disease-name', {
+                scale: 0.8,
+                opacity: 0,
+            }, {
+                scale: 1,
+                opacity: 1,
+                duration: 1.5,
+                ease: 'expo.out'
+            }, '-=1')
+            .to('#recommendation-block', { opacity: 1, duration: 1 }, '-=1')
+            .to('#wiki-extract', { opacity: 1, duration: 1 }, '-=0.5')
+            .to('#confidence-matrix', { opacity: 1, duration: 1 }, '-=0.5')
+            .to('.matrix-item', { 
+                opacity: 1, 
+                stagger: 0.2, 
+                onStart: function() {
+                    const bar = this.targets()[0].querySelector('.progress-bar');
+                    const index = Array.from(matrixBars.children).indexOf(this.targets()[0]);
+                    gsap.to(bar, { width: (top3Data[index].probability * 100) + '%', duration: 1.5, ease: 'power4.out' });
+                }
+            }, '-=0.5')
+            .fromTo('.tri-item', {
+                opacity: 0,
+                x: -20
+            }, {
+                opacity: 1,
+                x: 0,
+                stagger: 0.1,
+                duration: 0.6,
+                ease: 'power2.out',
+                onComplete: () => {
+                    startTriangulation();
+                }
+            }, '-=1')
+            .fromTo('#cta-block', {
+                opacity: 0,
+                y: 20
+            }, {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                delay: 0.5
+            }, '-=0.5');
+
+            new ParticleExplosion();
+
+            // Triangulation Lines Logic
+            function startTriangulation() {
+                const canvas = document.getElementById('triangulation-overlay');
+                const ctx = canvas.getContext('2d');
+                
+                const resize = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+                window.addEventListener('resize', resize);
+                resize();
+
+                const symptoms = document.querySelectorAll('.tri-item');
+                const target = document.getElementById('disease-name').getBoundingClientRect();
+                const targetPoint = {
+                    x: target.left,
+                    y: target.top + target.height / 2
+                };
+
+                function animate() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    symptoms.forEach((symp, i) => {
+                        const rect = symp.getBoundingClientRect();
+                        const startPoint = {
+                            x: rect.right,
+                            y: rect.top + rect.height / 2
+                        };
+
+                        // Draw Neural Line
+                        ctx.beginPath();
+                        ctx.moveTo(startPoint.x, startPoint.y);
+                        
+                        // Bezier Curve for organic look
+                        const cp1x = startPoint.x + (targetPoint.x - startPoint.x) / 2;
+                        ctx.bezierCurveTo(cp1x, startPoint.y, cp1x, targetPoint.y, targetPoint.x, targetPoint.y);
+                        
+                        const gradient = ctx.createLinearGradient(startPoint.x, startPoint.y, targetPoint.x, targetPoint.y);
+                        gradient.addColorStop(0, 'rgba(255, 15, 57, 0.2)');
+                        gradient.addColorStop(1, 'rgba(255, 15, 57, 0.8)');
+                        
+                        ctx.strokeStyle = gradient;
+                        ctx.lineWidth = 1;
+                        ctx.setLineDash([1000, 1000]);
+                        // Animated dash effect
+                        ctx.lineDashOffset = -Date.now() / 20 + i * 50;
+                        ctx.stroke();
+
+                        // Particle pulses
+                        const time = (Date.now() / 1500 + i * 0.2) % 1;
+                        const px = getBezierPoint(time, startPoint.x, startPoint.y, cp1x, startPoint.y, cp1x, targetPoint.y, targetPoint.x, targetPoint.y).x;
+                        const py = getBezierPoint(time, startPoint.x, startPoint.y, cp1x, startPoint.y, cp1x, targetPoint.y, targetPoint.x, targetPoint.y).y;
+                        
+                        ctx.beginPath();
+                        ctx.arc(px, py, 2, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ff0f39';
+                        ctx.fill();
+                    });
+
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            }
+
+            function getBezierPoint(t, x1, y1, cp1x, cp1y, cp2x, cp2y, x2, y2) {
+                const cx = 3 * (cp1x - x1);
+                const bx = 3 * (cp2x - cp1x) - cx;
+                const ax = x2 - x1 - cx - bx;
+                const cy = 3 * (cp1y - y1);
+                const by = 3 * (cp2y - cp1y) - cy;
+                const ay = y2 - y1 - cy - by;
+                const xt = ax * (t * t * t) + bx * (t * t) + cx * t + x1;
+                const yt = ay * (t * t * t) + by * (t * t) + cy * t + y1;
+                return { x: xt, y: yt };
+            }
+
+            // Cursor
+            const cursor = document.querySelector('.cursor');
+            const follower = document.querySelector('.cursor-follower');
+            window.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+                gsap.to(follower, { x: e.clientX, y: e.clientY, duration: 0.15 });
+            });
+        });
+    </script>
+</body>
+</html>

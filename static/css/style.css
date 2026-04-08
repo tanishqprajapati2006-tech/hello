@@ -1,0 +1,328 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@100;300;400;600;800&display=swap');
+
+:root {
+    --bg-color: #060606;
+    --primary-accent: #ff0f39;
+    --secondary-accent: #ffffff;
+    --danger-accent: #ff0000;
+    --text-color: #ffffff;
+    --text-muted: rgba(255,255,255,0.7);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --hologram-glow: rgba(255, 15, 57, 0.15);
+    --transition-smooth: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Cinematic Noise & Grain */
+.noise-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+}
+
+.mesh-gradient {
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    z-index: -2;
+    background: 
+        radial-gradient(circle at 70% 30%, rgba(123, 47, 255, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 20% 70%, rgba(0, 255, 136, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 1) 0%, transparent 100%);
+    filter: blur(80px);
+    animation: meshRotate 20s linear infinite;
+}
+
+@keyframes meshRotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Canvas Container */
+#three-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+/* Custom Cursor */
+.cursor {
+    width: 8px;
+    height: 8px;
+    background: var(--primary-accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.cursor-follower {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.1s ease-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cursor-follower::after {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: var(--primary-accent);
+    border-radius: 50%;
+    opacity: 0.3;
+}
+
+/* HUD elements */
+.scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(to bottom, transparent, rgba(0, 255, 136, 0.03), transparent);
+    z-index: 9997;
+    pointer-events: none;
+    animation: scan 4s linear infinite;
+}
+
+@keyframes scan {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100vh); }
+}
+
+.bracket {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--primary-accent);
+    opacity: 0.3;
+}
+.br-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+.br-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+.br-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+.br-br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+/* Layout */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+}
+
+section {
+    min-height: 100vh;
+    padding: 120px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Typography */
+h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(4rem, 12vw, 8rem);
+    font-weight: 800;
+    line-height: 0.9;
+    margin-bottom: 2rem;
+    text-transform: uppercase;
+    letter-spacing: -4px;
+}
+
+.reveal-text {
+    overflow: hidden;
+    display: block;
+}
+
+/* Holographic Card */
+.hologram-card {
+    background: rgba(10, 10, 10, 0.98);
+    border: 1.5px solid var(--glass-border);
+    backdrop-filter: none;
+    border-radius: 0;
+    padding: 3.5rem;
+    position: relative;
+    z-index: 5;
+    transition: var(--transition-smooth);
+}
+
+.hologram-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255, 15, 57, 0.05) 50%, transparent 100%);
+    pointer-events: none;
+}
+
+.hologram-card:hover {
+    box-shadow: 0 0 50px rgba(255, 15, 57, 0.1);
+    border-color: var(--primary-accent);
+}
+
+.symptoms-container {
+    background: #000000; /* Absolute static box to prevent bleed-through */
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    position: relative;
+    z-index: 10;
+}
+
+.symptoms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 1rem;
+    background: transparent;
+    position: relative;
+    z-index: 11;
+}
+
+.symptoms-grid::-webkit-scrollbar {
+    width: 6px;
+}
+.symptoms-grid::-webkit-scrollbar-track {
+    background: transparent;
+}
+.symptoms-grid::-webkit-scrollbar-thumb {
+    background: var(--glass-border);
+    border-radius: 10px;
+}
+
+.symptom-pill {
+    padding: 1rem 1.5rem;
+    background: rgba(20, 20, 20, 1) !important; /* Fully solid */
+    border: 1.5px solid var(--glass-border);
+    border-radius: 0;
+    text-align: center;
+    transition: var(--transition-smooth);
+    font-size: 0.85rem;
+    color: #ffffff !important;
+    opacity: 1 !important; /* Visible by default */
+    visibility: visible !important;
+    font-family: 'Space Grotesk';
+    letter-spacing: 1.5px;
+    font-weight: 500;
+    backdrop-filter: none !important;
+}
+
+.symptom-pill.selected {
+    background: var(--primary-accent);
+    color: #ffffff;
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 30px rgba(255, 15, 57, 0.6);
+    transform: scale(1.02);
+    z-index: 2;
+}
+
+.symptom-pill:hover:not(.selected) {
+    border-color: var(--primary-accent);
+    background: rgba(255, 15, 57, 0.15);
+}
+
+/* Predict Drawer */
+.predict-drawer {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(150%);
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--primary-accent);
+    padding: 1rem 2rem;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    z-index: 1000;
+    transition: var(--transition-smooth);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+.predict-drawer.visible {
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Result Page */
+.result-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    padding: 4rem;
+    border-radius: 30px;
+    backdrop-filter: blur(20px);
+    text-align: center;
+}
+
+.disease-name {
+    font-size: 4rem;
+    color: var(--primary-accent);
+    margin: 2rem 0;
+    text-transform: uppercase;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    h1 { font-size: 3rem; }
+    .symptoms-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .disease-name { font-size: 2.5rem; }
+}
+
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+    .noise-overlay, .mesh-gradient, .scanline, .cursor, .cursor-follower, canvas, .btn, .print-btn {
+        display: none !important;
+    }
+    .hologram-card {
+        background: #fff !important;
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+    * {
+        text-shadow: none !important;
+        color: #000 !important;
+    }
+    #disease-name { 
+        color: #cc0000 !important; 
+    }
+}

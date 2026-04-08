@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | BioPredict</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.27/bundled/lenis.min.js"></script>
+</head>
+<body>
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <nav class="container" style="display: flex; justify-content: space-between; padding: 2rem; position: fixed; width: 100%; top: 0; z-index: 100;">
+        <div class="logo"><a href="/" style="color: var(--primary-accent); text-decoration: none; font-weight: 700; font-size: 1.5rem; letter-spacing: 2px;">BIOPREDICT</a></div>
+        <div class="nav-links">
+            <a href="/" style="color: white; text-decoration: none; margin-left: 2rem; font-weight: 500;">BACK TO ANALYSIS</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="container">
+            <h1 class="reveal-text">How it <span class="text-neon">Works.</span></h1>
+            <p class="reveal-subtext" style="max-width: 600px; margin-bottom: 5rem;">Our engine combines modern machine learning with comprehensive medical symptom datasets to provide lightning-fast health insights.</p>
+        </section>
+
+        <section id="process" class="container">
+            <div class="step reveal-step" style="margin-bottom: 10rem;">
+                <h2 class="text-neon" style="font-size: 3rem;">01. INPUT</h2>
+                <p style="font-size: 1.5rem; color: var(--text-muted);">Users select from 132 standardized symptoms across various categories including systemic, neurological, and localized indicators.</p>
+            </div>
+            <div class="step reveal-step" style="margin-bottom: 10rem;">
+                <h2 class="text-secondary" style="font-size: 3rem; color: var(--secondary-accent);">02. ANALYSIS</h2>
+                <p style="font-size: 1.5rem; color: var(--text-muted);">The Random Forest Classifier processes the input vector through 100 decision trees to determine the most probable prognosis.</p>
+            </div>
+            <div class="step reveal-step">
+                <h2 class="text-neon" style="font-size: 3rem;">03. PREDICTION</h2>
+                <p style="font-size: 1.5rem; color: var(--text-muted);">A high-fidelity diagnosis is returned along with the symptoms that lead to the statistical conclusion.</p>
+            </div>
+        </section>
+
+        <section class="container" style="min-height: 50vh;">
+            <div style="border: 2px solid #333; padding: 3rem; border-radius: 20px; text-align: center; position: relative;">
+                <div class="pulse-border" style="position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px; border: 2px solid var(--primary-accent); border-radius: 20px; animation: pulse 2s infinite;"></div>
+                <h3 style="color: var(--primary-accent); margin-bottom: 1.5rem;">MEDICAL DISCLAIMER</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); max-width: 700px; margin: 0 auto;">
+                    This application is intended for informational and educational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Never disregard professional medical advice or delay in seeking it because of something you have read on this application.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.05); }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Lenis
+            const lenis = new Lenis();
+            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+
+            // Initial reveals
+            gsap.from('.reveal-text', { y: 100, opacity: 0, duration: 1, ease: 'power4.out' });
+            gsap.from('.reveal-subtext', { y: 30, opacity: 0, duration: 1, delay: 0.3, ease: 'power3.out' });
+
+            // Step reveals
+            gsap.utils.toArray('.reveal-step').forEach(step => {
+                gsap.from(step, {
+                    scrollTrigger: {
+                        trigger: step,
+                        start: 'top 80%',
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power3.out'
+                });
+            });
+
+            // Custom Cursor Logic
+            const cursor = document.querySelector('.cursor');
+            const follower = document.querySelector('.cursor-follower');
+            window.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+                gsap.to(follower, { x: e.clientX, y: e.clientY, duration: 0.15 });
+            });
+        });
+    </script>
+</body>
+</html>
